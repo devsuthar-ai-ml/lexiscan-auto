@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LexiScan Auto | Legal Contract Entity Extractor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f5f2e9;
+        --bg-card: #fffdf8;
+        --ink: #0f1b2d;
+        --muted: #4a5872;
+        --accent: #026670;
+        --accent-soft: #dcf5f0;
+        --accent-warm: #f4a259;
+        --border: #d8d2c8;
+        --good: #1f8a4d;
+        --bad: #b42318;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Space Grotesk", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 15% 20%, #fce6cf 0%, transparent 26%),
+          radial-gradient(circle at 86% 14%, #d2eee6 0%, transparent 24%),
+          var(--bg);
+      }
+
+      .wrapper {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: 0 8px 22px rgba(31, 35, 41, 0.05);
+      }
+
+      .brand {
+        padding: 24px;
+      }
+
+      .badge {
+        display: inline-block;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid #8cd8ca;
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      h1 {
+        margin: 10px 0 10px;
+        font-size: clamp(1.6rem, 4vw, 2.3rem);
+        line-height: 1.1;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.45;
+      }
+
+      .quick {
+        padding: 24px;
+        display: grid;
+        align-content: center;
+      }
+
+      .quick ol {
+        margin: 8px 0 0;
+        padding-left: 18px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .upload {
+        padding: 22px;
+      }
+
+      .dropzone {
+        border: 2px dashed #9cb5b0;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #f9fffd 0%, #f6fbfa 100%);
+        padding: 24px;
+        text-align: center;
+        transition: all 0.2s ease;
+      }
+
+      .dropzone.drag {
+        border-color: var(--accent);
+        background: #edfbf7;
+      }
+
+      .dropzone input {
+        display: none;
+      }
+
+      .upload-btn {
+        border: none;
+        background: var(--accent);
+        color: #fff;
+        font-family: inherit;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .extract-btn {
+        width: 100%;
+        margin-top: 12px;
+        border: none;
+        border-radius: 12px;
+        padding: 12px;
+        font-weight: 700;
+        font-family: inherit;
+        background: linear-gradient(90deg, var(--accent) 0%, #178f99 100%);
+        color: #fff;
+        cursor: pointer;
+      }
+
+      .extract-btn:disabled {
+        background: #95a6b0;
+        cursor: not-allowed;
+      }
+
+      .file-meta {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 14px;
+        min-height: 22px;
+      }
+
+      .status {
+        margin-top: 12px;
+        min-height: 24px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .status.ok {
+        color: var(--good);
+      }
+
+      .status.err {
+        color: var(--bad);
+      }
+
+      .results {
+        padding: 22px;
+      }
+
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .pill-card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px;
+        background: #fff;
+      }
+
+      .pill-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .pill-list {
+        margin: 0;
+        padding-left: 18px;
+        max-height: 170px;
+        overflow: auto;
+      }
+
+      .pill-list li {
+        margin: 4px 0;
+      }
+
+      .mono {
+        margin-top: 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #101a2a;
+        color: #cfe0ff;
+        padding: 10px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        max-height: 220px;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+
+      .footer {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 900px) {
+        .hero,
+        .main {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <section class="hero">
+        <article class="card brand">
+          <span class="badge">LEXISCAN AUTO</span>
+          <h1>Legal Contract Entity Extractor</h1>
+          <p class="subtitle">
+            Upload a digital or scanned contract PDF. The system auto-runs OCR + NER and
+            extracts party names, dates, amounts, and termination clauses in structured JSON.
+          </p>
+        </article>
+
+        <article class="card quick">
+          <strong>How to use</strong>
+          <ol>
+            <li>Choose a legal contract PDF</li>
+            <li>Click <b>Extract Entities</b></li>
+            <li>Review extracted structured output</li>
+          </ol>
+        </article>
+      </section>
+
+      <section class="main">
+        <article class="card upload">
+          <h3>Upload Contract</h3>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept="application/pdf" />
+            <p><b>Drag and drop PDF here</b></p>
+            <p>or</p>
+            <button id="chooseBtn" class="upload-btn" type="button">Choose PDF</button>
+          </div>
+          <div class="file-meta" id="fileMeta">No file selected</div>
+          <button id="extractBtn" class="extract-btn" disabled>Extract Entities</button>
+          <div id="status" class="status"></div>
+        </article>
+
+        <article class="card results">
+          <h3>Extraction Result</h3>
+          <div class="result-grid">
+            <div class="pill-card">
+              <div class="pill-title">Party Names</div>
+              <ul id="partyNames" class="pill-list"><li>-</li></ul>
+            </div>
+            <div class="pill-card">
+              <div class="pill-title">Dates</div>
+              <ul id="dates" class="pill-list"><li>-</li></ul>
+            </div>
+            <div class="pill-card">
+              <div class="pill-title">Amounts</div>
+              <ul id="amounts" class="pill-list"><li>-</li></ul>
+            </div>
+            <div class="pill-card">
+              <div class="pill-title">Termination Clauses</div>
+              <ul id="clauses" class="pill-list"><li>-</li></ul>
+            </div>
+            <div class="pill-card">
+              <div class="pill-title">Processing Metadata</div>
+              <ul id="meta" class="pill-list"><li>-</li></ul>
+            </div>
+          </div>
+          <div class="mono" id="rawJson">{}</div>
+        </article>
+      </section>
+
+      <p class="footer">API docs: <a href="/docs" target="_blank" rel="noreferrer">/docs</a></p>
+    </div>
+
+    <script>
+      const fileInput = document.getElementById("fileInput");
+      const chooseBtn = document.getElementById("chooseBtn");
+      const extractBtn = document.getElementById("extractBtn");
+      const fileMeta = document.getElementById("fileMeta");
+      const statusBox = document.getElementById("status");
+      const dropzone = document.getElementById("dropzone");
+      const rawJson = document.getElementById("rawJson");
+
+      let selectedFile = null;
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function updateStatus(text, type = "") {
+        statusBox.className = `status ${type}`;
+        statusBox.textContent = text || "";
+      }
+
+      function renderList(id, items) {
+        const el = document.getElementById(id);
+        el.innerHTML = "";
+        if (!items || items.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "-";
+          el.appendChild(li);
+          return;
+        }
+        items.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          el.appendChild(li);
+        });
+      }
+
+      function setFile(file) {
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".pdf")) {
+          updateStatus("Only PDF file is allowed.", "err");
+          return;
+        }
+        selectedFile = file;
+        fileMeta.textContent = `${file.name} (${formatBytes(file.size)})`;
+        extractBtn.disabled = false;
+        updateStatus("PDF selected. Ready for extraction.", "ok");
+      }
+
+      async function extractEntities() {
+        if (!selectedFile) return;
+        extractBtn.disabled = true;
+        updateStatus("Processing... OCR + NER in progress.");
+        rawJson.textContent = "{}";
+
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+
+        try {
+          const response = await fetch("/extract", {
+            method: "POST",
+            body: formData,
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            const detail = data?.detail || "Request failed";
+            throw new Error(detail);
+          }
+
+          renderList("partyNames", data.party_names);
+          renderList("dates", data.dates);
+          renderList("amounts", data.amounts);
+          renderList("clauses", data.termination_clauses);
+          const metadataItems = Object.entries(data.metadata || {}).map(
+            ([k, v]) => `${k}: ${v}`
+          );
+          renderList("meta", metadataItems);
+          rawJson.textContent = JSON.stringify(data, null, 2);
+          updateStatus("Extraction completed successfully.", "ok");
+        } catch (err) {
+          updateStatus(`Error: ${err.message}`, "err");
+        } finally {
+          extractBtn.disabled = false;
+        }
+      }
+
+      chooseBtn.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", () => setFile(fileInput.files[0]));
+      extractBtn.addEventListener("click", extractEntities);
+
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("drag");
+      });
+      dropzone.addEventListener("dragleave", () => {
+        dropzone.classList.remove("drag");
+      });
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("drag");
+        setFile(e.dataTransfer.files[0]);
+      });
+    </script>
+  </body>
+</html>
