@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+spacy
+spacy-transformers
+pytesseract
+opencv-python
+pdf2image
+pdfminer.six
+pandas
+numpy
+python-multipart
+pytest
+httpx
+ruff
